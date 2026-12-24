@@ -572,7 +572,7 @@ const sub=document.getElementById("homeSub");const card=(tt,img,badge,line,off,n
 if(hView==="cur"){sub.textContent=`CGV 예매율 순위 · ${t.getMonth()+1}월 ${t.getDate()}일 ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`;el.innerHTML=cu.map((m,i)=>card(m.t,"a/"+m.p+".jpg",`<b class="rk">${m.r||i+1}</b>`,`예매율 ${(+m.rate).toFixed(1)}%`,0,cnt(m.t),0)).join("")+(extra.length?`<p class="hsep">특전 진행 중인 다른 영화</p>`+extra.map(m=>card(m.t,m.img,"","",0,m.n,0)).join(""):"")}
 else if(hView==="up"){sub.textContent="개봉일 순서 · CGV 상영예정작 기준";el.innerHTML=up.length?up.map(m=>{const d=new Date(m.d.replace(/\./g,"-")+"T00:00:00+09:00"),dd=Math.ceil((d-Date.now())/864e5);return card(m.t,"a/"+m.p+".jpg",`<b class="rk dd">${dd>0?"D-"+dd:"D-DAY"}</b>`,`${+m.d.slice(5,7)}월 ${+m.d.slice(8,10)}일 ${m.re?"재개봉":"개봉"}${m.rate?" · 예매율 "+(+m.rate).toFixed(1)+"%":""}`,0,cnt(m.t),0)}).join(""):`<p class="hs">개봉 예정 영화 정보가 없어요</p>`}
 else{sub.textContent="상영이 끝났거나 순위에서 빠진 영화 · 특전 기록";el.innerHTML=ended.length?ended.map(m=>card(m.t,m.img,"",m.last?`특전 ${+m.last.slice(5,7)}월 ${+m.last.slice(8,10)}일 마감`:"",1,0,m.tot)).join(""):`<p class="hs">아직 상영 종료된 영화가 없어요</p>`}}
-function goHome(on){document.body.classList.toggle("home",on);if(on&&location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo({top:0})}const U=id=>SNAP?"a/"+id+".jpg":"/_blob/"+id;
+function goHome(on){document.body.classList.toggle("home",on);if(on)document.body.classList.remove("mv");if(on&&location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo({top:0})}const U=id=>SNAP?"a/"+id+".jpg":"/_blob/"+id;
 let INFO=null;
 const infoOf=t=>INFO&&INFO.m?INFO.m[nz(t)]||null:null;
 const ymd=s=>s&&s.length>=8?`${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6,8)}`:"";
