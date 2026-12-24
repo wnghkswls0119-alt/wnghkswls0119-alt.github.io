@@ -666,13 +666,13 @@ function bind(){
     $("upBtn").disabled=false});
 }
 
-async function loadSnap(only){if(only)SNAP=true;try{const r=await fetch("snap.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(primed)return;const fs=a=>({docs:(a||[]).map(x=>({id:x.id,data:()=>x.d}))});onSide("p",fs(j.posters));onSide("i",fs(j.imgs));if(primed)return;goods=(j.goods||[]).map(x=>aug({id:x.id,...x.d}));if(!curG()){const v=vis();cur=(v[0]||goods[0]||{}).id||null}all();if(only){const t=new Date(j.at),p=n=>String(n).padStart(2,"0");$("conn").textContent=(t.getMonth()+1)+"월 "+t.getDate()+"일 "+p(t.getHours())+":"+p(t.getMinutes())+" 업데이트";$("dot").classList.add("on")}}catch(e){if(only){$("conn").textContent="굿즈 정보를 불러오지 못했어요";$("evTitle").textContent="잠시 후 다시 열어 주세요"}}}
+async function loadSnap(only){if(only)SNAP=true;try{const r=await fetch("snap.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(primed)return;const fs=a=>({docs:(a||[]).map(x=>({id:x.id,data:()=>x.d}))});onSide("p",fs(j.posters));onSide("i",fs(j.imgs));if(primed)return;goods=(j.goods||[]).map(x=>aug({id:x.id,...x.d}));if(!curG()){const v=vis();cur=(v[0]||goods[0]||{}).id||null}all();if(only){const t=new Date(j.at),p=n=>String(n).padStart(2,"0");$("conn").textContent=(t.getMonth()+1)+"월 "+t.getDate()+"일 "+p(t.getHours())+":"+p(t.getMinutes())+" 업데이트";$("dot").classList.add("on")}}catch(e){if(only){$("conn").textContent="굿즈 정보를 불러오지 못했어요";$("evTitle").textContent="잠시 후 다시 열어 주세요"}}}
 async function start(){
   bind();all();
   loadSnap(false);
   const timer=setTimeout(()=>{$("conn").textContent="데이터에 아직 연결되지 않았어요"},10000);
   db=null;
-  if(!db){clearTimeout(timer);await loadSnap(true);return}
+  if(!db){clearTimeout(timer);await loadSnap(true);let lt=Date.now();const re=()=>{if(Date.now()-lt>60000){lt=Date.now();loadSnap(true)}};document.addEventListener("visibilitychange",()=>{if(!document.hidden)re()});setInterval(()=>{if(!document.hidden){lt=0;re()}},600000);return}
   db.collection("goods").onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);$("conn").textContent="실시간 연결됨 · "+hm();$("dot").classList.add("on")}onData(s)},
     e=>{clearTimeout(timer);$("conn").textContent="연결이 끊겼어요";$("dot").classList.remove("on")});
   try{db.collection("posters").onSnapshot(s=>onSide("p",s),()=>{});db.collection("imgs").onSnapshot(s=>onSide("i",s),()=>{})}catch(e){}
