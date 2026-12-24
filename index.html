@@ -267,9 +267,34 @@ form.up .full{grid-column:1/-1}
 
 <div class="wrap">
   <header>
-    <h1>굿즈레이더</h1>
+    <h1><a href="#" id="homeLink" class="hl">굿즈레이더</a></h1>
     <div class="live"><span class="dot" id="dot"></span><span id="conn">연결 중…</span></div>
   </header>
+  <section id="home" aria-label="인기 영화">
+    <style>
+    #home{margin:4px 0 24px}
+    #home h2{font-size:22px;margin:6px 0 2px}
+    #home .hs{color:var(--sub);font-size:13px;margin:0 0 14px}
+    .hl{color:inherit;text-decoration:none}
+    .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+    .hc{font:inherit;text-align:left;border:0;background:none;color:var(--ink);padding:0;cursor:pointer;display:grid;gap:8px}
+    .hp{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card)}
+    .hp img{width:100%;height:100%;object-fit:cover;display:block}
+    .rk{position:absolute;left:10px;bottom:6px;font-size:44px;font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+    .hb b{display:block;font-size:16px;line-height:1.3}
+    .hb span{font-size:13px;color:var(--sub)}
+    .hg{display:inline-block;margin-top:4px;font-size:12px!important;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--hot);color:#fff!important}
+    .hg.no{background:var(--card);color:var(--sub)!important}
+    .hall{margin-top:18px}
+    body.home .wrap:first-of-type>:not(header):not(#home){display:none}
+    body:not(.home) #home{display:none}
+    @media(max-width:600px){.hlist{grid-template-columns:1fr;gap:22px}.hp{max-width:420px}.rk{font-size:56px}}
+    </style>
+    <h2>지금 인기 있는 영화</h2>
+    <p class="hs" id="homeSub">불러오는 중…</p>
+    <div class="hlist" id="hlist"></div>
+    <button class="tg hall" type="button" id="homeAll">전체 굿즈 보기 →</button>
+  </section>
   <p class="note">CGV·롯데시네마·메가박스·씨네큐의 관람 특전 굿즈를 모아 보여줘요. 지점별 재고는 극장 공식 정보를 확인해 채워지고, 바뀌면 바로 알려줘요. 재고는 확인 시각 기준이라 현장과 조금 다를 수 있어요.</p>
   <div class="mybar"><button class="tg" id="myBtn" type="button">★ 내 지점 <b id="myN"></b></button></div>
   <div class="msearch"><input type="search" id="mq" placeholder="영화 검색 (예: 진격의 거인, 듄)" aria-label="영화 검색" autocomplete="off"><span id="mqInfo"></span></div>
@@ -510,7 +535,9 @@ function side(){
   const s=String(g.src||"");
   $("src").textContent="";
 }
-let SNAP=false;const U=id=>SNAP?"a/"+id+".jpg":"/_blob/"+id;
+let SNAP=false;let RANK=null;
+function renderHome(){const el=document.getElementById("hlist");if(!el)return;if(!RANK||!RANK.list){return}const live=goods.filter(g=>!isEnd(g));const t=new Date(RANK.at),p2=n=>String(n).padStart(2,"0");document.getElementById("homeSub").textContent=`${RANK.src||"예매율"} 순위 · ${t.getMonth()+1}월 ${t.getDate()}일 ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`;el.innerHTML=RANK.list.map(m=>{const n=live.filter(g=>nz(g.title)===nz(m.t)).length;return `<button class="hc" type="button" data-ht="${esc(m.t)}"><div class="hp"><img src="${SNAP?"a/"+esc(m.p)+".jpg":"a/"+esc(m.p)+".jpg"}" alt="${esc(m.t)} 포스터" loading="lazy"><b class="rk">${m.r}</b></div><div class="hb"><b>${esc(m.t)}</b><span>예매율 ${(+m.rate).toFixed(1)}%</span><br><span class="hg ${n?"":"no"}">${n?"특전 "+n+"개 보기":"진행 중인 특전 없음"}</span></div></button>`}).join("")}
+function goHome(on){document.body.classList.toggle("home",on);if(on&&location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo({top:0})}const U=id=>SNAP?"a/"+id+".jpg":"/_blob/"+id;
 const BOOK={"CGV":"https://cgv.co.kr/cnm/movieBook","롯데시네마":"https://www.lottecinema.co.kr/NLCHS/Ticketing","메가박스":"https://www.megabox.co.kr/booking","씨네큐":"https://www.cineq.co.kr/"};
 const CHI=g=>["CGV","롯데시네마","메가박스","씨네큐"].indexOf(chainOf(g));
 let wkOff=0,wkF="";const calOpen=new Set();
@@ -541,7 +568,7 @@ function feedR(){
   if(!feed.length)return;
   $("feed").innerHTML=feed.slice(0,12).map(f=>`<p><time>${esc(f.t)}</time><span class="tag">${esc(f.tag)}</span>${esc(f.msg)}</p>`).join("");
 }
-const all=()=>{head();map();side();cal();myCount()};
+const all=()=>{head();map();side();cal();myCount();renderHome()};
 const ART={
  ticket:'<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="10" y="26" width="76" height="44" rx="6" fill="#fff"/><circle cx="10" cy="48" r="7" fill="var(--ga1)"/><circle cx="86" cy="48" r="7" fill="var(--ga2)"/><path d="M62 30v36" stroke="var(--ga1)" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="36" width="34" height="6" rx="3" fill="var(--ga1)" opacity=".8"/><rect x="20" y="48" width="26" height="5" rx="2.5" fill="var(--ga1)" opacity=".45"/><rect x="20" y="57" width="20" height="5" rx="2.5" fill="var(--ga1)" opacity=".3"/><text x="74" y="53" font-size="11" font-weight="800" text-anchor="middle" fill="var(--ga2)">TTT</text></svg>',
  poster:'<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="22" y="10" width="52" height="76" rx="3" fill="#fff"/><rect x="28" y="16" width="40" height="44" rx="2" fill="var(--ga1)" opacity=".85"/><circle cx="58" cy="28" r="6" fill="#fff" opacity=".8"/><path d="M28 60l13-16 9 10 6-6 12 12z" fill="var(--ga2)"/><rect x="30" y="66" width="36" height="5" rx="2.5" fill="var(--ga1)" opacity=".7"/><rect x="36" y="75" width="24" height="4" rx="2" fill="var(--ga1)" opacity=".4"/></svg>',
@@ -620,6 +647,10 @@ function onData(snap){
 }
 
 function bind(){
+  $("homeLink").addEventListener("click",x=>{x.preventDefault();goHome(true)});
+  $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
+  addEventListener("hashchange",()=>goHome(location.hash!=="#goods"));
+  $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t)),f=gs.find(g=>!isEnd(g));if(!f){toast("아직 이 영화의 진행 중인 특전이 없어요");return}cur=f.id;phase="전체";cat="전체";chF="전체";festMode=false;mq="";$("mq").value="";location.hash="goods";goHome(false);all()});
   $("cal").addEventListener("click",x=>{const f=x.target.closest("[data-wf]");if(f){wkF=f.dataset.wf;cal();return}const n=x.target.closest("[data-w]");if(n){const v=+n.dataset.w;wkOff=v===0?0:wkOff+v;wkF="";cal();return}const m=x.target.closest(".wm");if(m){const k=m.dataset.m;calOpen.has(k)?calOpen.delete(k):calOpen.add(k);cal();return}const b=x.target.closest(".wrow");if(!b)return;cur=b.dataset.id;phase="전체";mq="";$("mq").value="";flash="";all();window.scrollTo({top:0,behavior:"smooth"})});
   $("mq").addEventListener("input",x=>{mq=x.target.value.trim();const v=vis();
     $("mqInfo").textContent=mq?(v.length?`${new Set(v.map(g=>g.title)).size}개 영화 · 특전 ${v.length}개 (진행 중·예정·종료 모두)`:"검색 결과가 없어요"):"";
@@ -669,8 +700,9 @@ function bind(){
     $("upBtn").disabled=false});
 }
 
-async function loadSnap(only){if(only)SNAP=true;try{const r=await fetch("snap.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(primed)return;const fs=a=>({docs:(a||[]).map(x=>({id:x.id,data:()=>x.d}))});onSide("p",fs(j.posters));onSide("i",fs(j.imgs));if(primed)return;goods=(j.goods||[]).map(x=>aug({id:x.id,...x.d}));if(!curG()){const v=vis();cur=(v[0]||goods[0]||{}).id||null}all();if(only){const t=new Date(j.at),p=n=>String(n).padStart(2,"0");$("conn").textContent=(t.getMonth()+1)+"월 "+t.getDate()+"일 "+p(t.getHours())+":"+p(t.getMinutes())+" 업데이트";$("dot").classList.add("on")}}catch(e){if(only){$("conn").textContent="굿즈 정보를 불러오지 못했어요";$("evTitle").textContent="잠시 후 다시 열어 주세요"}}}
+async function loadSnap(only){if(only)SNAP=true;try{const r=await fetch("snap.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(j.rank){RANK=j.rank;renderHome()}if(primed)return;const fs=a=>({docs:(a||[]).map(x=>({id:x.id,data:()=>x.d}))});onSide("p",fs(j.posters));onSide("i",fs(j.imgs));if(primed)return;goods=(j.goods||[]).map(x=>aug({id:x.id,...x.d}));if(!curG()){const v=vis();cur=(v[0]||goods[0]||{}).id||null}all();if(only){const t=new Date(j.at),p=n=>String(n).padStart(2,"0");$("conn").textContent=(t.getMonth()+1)+"월 "+t.getDate()+"일 "+p(t.getHours())+":"+p(t.getMinutes())+" 업데이트";$("dot").classList.add("on")}}catch(e){if(only){$("conn").textContent="굿즈 정보를 불러오지 못했어요";$("evTitle").textContent="잠시 후 다시 열어 주세요"}}}
 async function start(){
+  if(location.hash!=="#goods")document.body.classList.add("home");
   bind();all();
   loadSnap(false);
   const timer=setTimeout(()=>{$("conn").textContent="데이터에 아직 연결되지 않았어요"},10000);
