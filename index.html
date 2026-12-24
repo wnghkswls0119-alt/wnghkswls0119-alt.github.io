@@ -48,7 +48,7 @@ h1 span{color:var(--sub);font-weight:700}
 .dday{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;margin-right:6px;background:var(--card);color:var(--ink)}
 .dday.soon{background:var(--hot);color:#fff}
 .dday.live{background:#16a34a;color:#fff}.dday.soon{background:var(--hot);color:#fff}.dday.pre{background:#7c3aed;color:#fff;border:0}
-.gsub{margin-top:14px}.gsw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}.gsw>.gsl{grid-column:2}.gsw>.gsl:only-child{grid-column:1/-1}.gsp{position:sticky;top:10px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}.gsp img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--card)}.gsp span{font-size:12px;color:var(--sub)}.gsp b{font-size:12px}@media(max-width:600px){.gsw{grid-template-columns:1fr;gap:10px}.gsw>.gsl{grid-column:1}.gsp{position:static;grid-template-columns:70px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center}.gsp img{grid-row:1/3;width:70px}.gsp span{align-self:end}.gsp b{align-self:start}}
+.gsub{margin-top:14px}
 .gsub h3{font-size:18px;margin:0 0 10px}
 .chg{margin-bottom:12px}.chg:last-child{margin-bottom:0}
 .chg.same{border:2px solid var(--hot);border-radius:14px;padding:10px 10px 4px;margin-bottom:14px}
@@ -535,8 +535,7 @@ function head(){
     <div class="evb"><b>${(()=>{const ls=festMode?[...gs.filter(g=>!isEnd(g)),...gs.filter(isEnd)]:gs;return esc(ls.map(g=>g.goods).slice(0,2).join(", "))+(ls.length>2?` 외 ${ls.length-2}개`:"")})()}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
     :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
   const mg=v.filter(g=>MK(g)===cm);
-  const mi=infoOf(cm),pgp=mg.find(g=>g.posterId),psrc=mi&&mi.p?"a/"+mi.p+".jpg":pgp?U(pgp.posterId):(PM[cm]?U(PM[cm]):"");
-  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3><div class="gsw">${psrc?`<a class="gsp" href="#movie=${encodeURIComponent(cm)}" title="영화 정보 보기"><img src="${esc(psrc)}" alt="${esc(cm)} 포스터"><span>${mi?esc([mi.g&&mi.g.split(",")[0],mi.rt?mi.rt+"분":"",mi.age].filter(Boolean).join(" · ")):""}</span><b>영화 정보 보기 →</b></a>`:""}<div class="gsl">${festMode?festGroups(mg):gGroups(mg)}</div></div>`:"";
+  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
 }
 function map(){
   const g=curG();
