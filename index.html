@@ -270,6 +270,11 @@ form.up .full{grid-column:1/-1}
     <h1><a href="#" id="homeLink" class="hl">굿즈레이더</a></h1>
     <div class="live"><span class="dot" id="dot"></span><span id="conn">연결 중…</span></div>
   </header>
+  <p class="note">CGV·롯데시네마·메가박스·씨네큐의 관람 특전 굿즈를 모아 보여줘요. 지점별 재고는 극장 공식 정보를 확인해 채워지고, 바뀌면 바로 알려줘요. 재고는 확인 시각 기준이라 현장과 조금 다를 수 있어요.</p>
+  <div class="mybar"><button class="tg" id="myBtn" type="button">★ 내 지점 <b id="myN"></b></button></div>
+  <div class="msearch"><input type="search" id="mq" placeholder="영화 검색 (예: 진격의 거인, 듄)" aria-label="영화 검색" autocomplete="off"><span id="mqInfo"></span></div>
+  <div class="cats" id="chains" aria-label="필터"></div>
+  <div class="cats" id="cats"></div>
   <section id="home" aria-label="인기 영화">
     <style>
     #home{margin:4px 0 24px}
@@ -286,7 +291,7 @@ form.up .full{grid-column:1/-1}
     .hg{display:inline-block;margin-top:4px;font-size:12px!important;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--hot);color:#fff!important}
     .hg.no{background:var(--card);color:var(--sub)!important}
     .hall{margin-top:18px}
-    body.home .wrap:first-of-type>:not(header):not(#home){display:none}
+    body.home .wrap:first-of-type>:not(header):not(#home):not(.mybar):not(.msearch):not(#chains):not(#cats){display:none}
     body:not(.home) #home{display:none}
     @media(max-width:600px){.hlist{grid-template-columns:1fr;gap:22px}.hp{max-width:420px}.rk{font-size:56px}}
     </style>
@@ -295,11 +300,6 @@ form.up .full{grid-column:1/-1}
     <div class="hlist" id="hlist"></div>
     <button class="tg hall" type="button" id="homeAll">전체 굿즈 보기 →</button>
   </section>
-  <p class="note">CGV·롯데시네마·메가박스·씨네큐의 관람 특전 굿즈를 모아 보여줘요. 지점별 재고는 극장 공식 정보를 확인해 채워지고, 바뀌면 바로 알려줘요. 재고는 확인 시각 기준이라 현장과 조금 다를 수 있어요.</p>
-  <div class="mybar"><button class="tg" id="myBtn" type="button">★ 내 지점 <b id="myN"></b></button></div>
-  <div class="msearch"><input type="search" id="mq" placeholder="영화 검색 (예: 진격의 거인, 듄)" aria-label="영화 검색" autocomplete="off"><span id="mqInfo"></span></div>
-  <div class="cats" id="chains" aria-label="필터"></div>
-  <div class="cats" id="cats"></div>
   <div class="rail" id="rail" aria-label="영화 목록"></div>
   <div class="gsub" id="gsub" aria-label="영화별 특전"></div>
 
@@ -648,6 +648,9 @@ function onData(snap){
 
 function bind(){
   $("homeLink").addEventListener("click",x=>{x.preventDefault();goHome(true)});
+  const toGoods=()=>{if(document.body.classList.contains("home"))location.hash="goods"};
+  $("mq").addEventListener("input",toGoods);
+  ["chains","cats"].forEach(id=>$(id).addEventListener("click",x=>{if(x.target.closest("[data-ch],[data-p],[data-c],[data-end],[data-fest]"))toGoods()}));
   $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
   addEventListener("hashchange",()=>goHome(location.hash!=="#goods"));
   $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t)),f=gs.find(g=>!isEnd(g));if(!f){toast("아직 이 영화의 진행 중인 특전이 없어요");return}cur=f.id;phase="전체";cat="전체";chF="전체";festMode=false;mq="";$("mq").value="";location.hash="goods";goHome(false);all()});
