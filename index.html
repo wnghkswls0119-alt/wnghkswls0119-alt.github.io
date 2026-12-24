@@ -291,11 +291,14 @@ form.up .full{grid-column:1/-1}
     .hg{display:inline-block;margin-top:4px;font-size:12px!important;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--hot);color:#fff!important}
     .hg.no{background:var(--card);color:var(--sub)!important}
     .hall{margin-top:18px}
+    .htabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}.htabs .tg[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
+    .rk.dd{font-size:26px!important}.hp.off img{filter:grayscale(.85);opacity:.75}.hsep{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--sub);margin:10px 0 -6px}
     body.home .wrap:first-of-type>:not(header):not(#home):not(.mybar):not(.msearch):not(#chains):not(#cats):not(.note){display:none}
     body:not(.home) #home{display:none}
     @media(max-width:600px){.hlist{grid-template-columns:1fr;gap:22px}.hp{max-width:420px}.rk{font-size:56px}}
     </style>
-    <h2>지금 인기 있는 영화</h2>
+    <h2>영화별 특전 보기</h2>
+    <div class="htabs" id="htabs"><button class="tg" type="button" data-hv="cur" aria-pressed="true">상영 중</button><button class="tg" type="button" data-hv="up" aria-pressed="false">개봉 예정</button><button class="tg" type="button" data-hv="end" aria-pressed="false">상영 종료</button></div>
     <p class="hs" id="homeSub">불러오는 중…</p>
     <div class="hlist" id="hlist"></div>
     <button class="tg hall" type="button" id="homeAll">전체 굿즈 보기 →</button>
@@ -536,7 +539,13 @@ function side(){
   $("src").textContent="";
 }
 let SNAP=false;let RANK=null;
-function renderHome(){const el=document.getElementById("hlist");if(!el)return;if(!RANK||!RANK.list){return}const live=goods.filter(g=>!isEnd(g));const t=new Date(RANK.at),p2=n=>String(n).padStart(2,"0");document.getElementById("homeSub").textContent=`${RANK.src||"예매율"} 순위 · ${t.getMonth()+1}월 ${t.getDate()}일 ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`;el.innerHTML=RANK.list.map(m=>{const n=live.filter(g=>nz(g.title)===nz(m.t)).length;return `<button class="hc" type="button" data-ht="${esc(m.t)}"><div class="hp"><img src="${SNAP?"a/"+esc(m.p)+".jpg":"a/"+esc(m.p)+".jpg"}" alt="${esc(m.t)} 포스터" loading="lazy"><b class="rk">${m.r}</b></div><div class="hb"><b>${esc(m.t)}</b><span>예매율 ${(+m.rate).toFixed(1)}%</span><br><span class="hg ${n?"":"no"}">${n?"특전 "+n+"개 보기":"진행 중인 특전 없음"}</span></div></button>`}).join("")}
+let hView="cur";
+function renderHome(){const el=document.getElementById("hlist");if(!el||!RANK)return;const cu=RANK.cur||RANK.list||[],up=RANK.up||[];const t=new Date(RANK.at),p2=n=>String(n).padStart(2,"0");const known=new Set(cu.concat(up).map(m=>nz(m.t)));const by={};goods.forEach(g=>{const k=nz(g.title);if(!k)return;(by[k]=by[k]||{t:g.title,gs:[]}).gs.push(g)});const pimg=gs=>{const g=gs.find(g=>g.posterId);return g?U(g.posterId):(PM[gs[0].title]?U(PM[gs[0].title]):"")};const cnt=tt=>{const b=by[nz(tt)];return b?b.gs.filter(g=>!isEnd(g)).length:0};const extra=[],ended=[];Object.values(by).forEach(b=>{if(known.has(nz(b.t)))return;const live=b.gs.filter(g=>!isEnd(g)).length;const last=b.gs.map(g=>g.end||"").sort().pop();(live?extra:ended).push({t:b.t,img:pimg(b.gs),n:live,tot:b.gs.length,last})});(RANK.ended||[]).forEach(m=>{if(known.has(nz(m.t))||ended.some(e=>nz(e.t)===nz(m.t))||extra.some(e=>nz(e.t)===nz(m.t)))return;ended.push({t:m.t,img:"a/"+m.p+".jpg",n:0,tot:0,last:m.off||""})});ended.sort((a,b)=>(b.last||"").localeCompare(a.last||""));
+document.querySelectorAll("#htabs [data-hv]").forEach(b=>{const v=b.dataset.hv,c=v==="cur"?cu.length+extra.length:v==="up"?up.length:ended.length;b.setAttribute("aria-pressed",String(v===hView));b.textContent=(v==="cur"?"상영 중":v==="up"?"개봉 예정":"상영 종료")+" "+c});
+const sub=document.getElementById("homeSub");const card=(tt,img,badge,line,off,n,tot)=>`<button class="hc" type="button" data-ht="${esc(tt)}"><div class="hp${off?" off":""}">${img?`<img src="${esc(img)}" alt="${esc(tt)} 포스터" loading="lazy">`:""}${badge}</div><div class="hb"><b>${esc(tt)}</b>${line?`<span>${line}</span><br>`:""}<span class="hg ${n?"":"no"}">${n?"특전 "+n+"개 보기":tot?"마감된 특전 "+tot+"개":"진행 중인 특전 없음"}</span></div></button>`;
+if(hView==="cur"){sub.textContent=`CGV 예매율 순위 · ${t.getMonth()+1}월 ${t.getDate()}일 ${p2(t.getHours())}:${p2(t.getMinutes())} 기준`;el.innerHTML=cu.map((m,i)=>card(m.t,"a/"+m.p+".jpg",`<b class="rk">${m.r||i+1}</b>`,`예매율 ${(+m.rate).toFixed(1)}%`,0,cnt(m.t),0)).join("")+(extra.length?`<p class="hsep">특전 진행 중인 다른 영화</p>`+extra.map(m=>card(m.t,m.img,"","",0,m.n,0)).join(""):"")}
+else if(hView==="up"){sub.textContent="개봉일 순서 · CGV 상영예정작 기준";el.innerHTML=up.length?up.map(m=>{const d=new Date(m.d.replace(/\./g,"-")+"T00:00:00+09:00"),dd=Math.ceil((d-Date.now())/864e5);return card(m.t,"a/"+m.p+".jpg",`<b class="rk dd">${dd>0?"D-"+dd:"D-DAY"}</b>`,`${+m.d.slice(5,7)}월 ${+m.d.slice(8,10)}일 ${m.re?"재개봉":"개봉"}${m.rate?" · 예매율 "+(+m.rate).toFixed(1)+"%":""}`,0,cnt(m.t),0)}).join(""):`<p class="hs">개봉 예정 영화 정보가 없어요</p>`}
+else{sub.textContent="상영이 끝났거나 순위에서 빠진 영화 · 특전 기록";el.innerHTML=ended.length?ended.map(m=>card(m.t,m.img,"",m.last?`특전 ${+m.last.slice(5,7)}월 ${+m.last.slice(8,10)}일 마감`:"",1,0,m.tot)).join(""):`<p class="hs">아직 상영 종료된 영화가 없어요</p>`}}
 function goHome(on){document.body.classList.toggle("home",on);if(on&&location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo({top:0})}const U=id=>SNAP?"a/"+id+".jpg":"/_blob/"+id;
 const BOOK={"CGV":"https://cgv.co.kr/cnm/movieBook","롯데시네마":"https://www.lottecinema.co.kr/NLCHS/Ticketing","메가박스":"https://www.megabox.co.kr/booking","씨네큐":"https://www.cineq.co.kr/"};
 const CHI=g=>["CGV","롯데시네마","메가박스","씨네큐"].indexOf(chainOf(g));
@@ -653,7 +662,8 @@ function bind(){
   ["chains","cats"].forEach(id=>$(id).addEventListener("click",x=>{if(x.target.closest("[data-ch],[data-p],[data-c],[data-end],[data-fest]"))toGoods()}));
   $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
   addEventListener("hashchange",()=>goHome(location.hash!=="#goods"));
-  $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t)),f=gs.find(g=>!isEnd(g));if(!f){toast("아직 이 영화의 진행 중인 특전이 없어요");return}cur=f.id;phase="전체";cat="전체";chF="전체";festMode=false;mq="";$("mq").value="";location.hash="goods";goHome(false);all()});
+  $("htabs").addEventListener("click",x=>{const b=x.target.closest("[data-hv]");if(!b)return;hView=b.dataset.hv;renderHome();const h=document.getElementById("home");if(h.getBoundingClientRect().top<0)h.scrollIntoView({block:"start"})});
+  $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t)),f=gs.find(g=>!isEnd(g));let ph="전체";let ff=f;if(!ff){const e=gs.slice().sort((a,b)=>(b.end||"").localeCompare(a.end||""))[0];if(!e){toast("아직 이 영화의 특전 정보가 없어요");return}ff=e;ph="종료"}cur=ff.id;phase=ph;cat="전체";chF="전체";festMode=false;mq="";$("mq").value="";location.hash="goods";goHome(false);all()});
   $("cal").addEventListener("click",x=>{const f=x.target.closest("[data-wf]");if(f){wkF=f.dataset.wf;cal();return}const n=x.target.closest("[data-w]");if(n){const v=+n.dataset.w;wkOff=v===0?0:wkOff+v;wkF="";cal();return}const m=x.target.closest(".wm");if(m){const k=m.dataset.m;calOpen.has(k)?calOpen.delete(k):calOpen.add(k);cal();return}const b=x.target.closest(".wrow");if(!b)return;cur=b.dataset.id;phase="전체";mq="";$("mq").value="";flash="";all();window.scrollTo({top:0,behavior:"smooth"})});
   $("mq").addEventListener("input",x=>{mq=x.target.value.trim();const v=vis();
     $("mqInfo").textContent=mq?(v.length?`${new Set(v.map(g=>g.title)).size}개 영화 · 특전 ${v.length}개 (진행 중·예정·종료 모두)`:"검색 결과가 없어요"):"";
