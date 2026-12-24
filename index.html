@@ -85,7 +85,7 @@ h1 span{color:var(--sub);font-weight:700}
 .pk[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:#fff}
 #pkq{width:100%;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:8px 0 2px}
 #chains{gap:6px;margin-bottom:8px}
-.fb{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;white-space:nowrap}
+.fb{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;white-space:nowrap}.fb[data-fest][aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
 .fb span{color:var(--sub);display:inline-block;transition:transform .15s}
 .fb[aria-expanded="true"]{border-color:var(--ink);background:var(--bg)}.fb[aria-expanded="true"] span{transform:rotate(180deg)}
 #chains .cnt{margin-left:auto}
@@ -470,7 +470,7 @@ function head(){
     const soon=[...(festMode&&gs.some(g=>!isEnd(g))?gs.filter(g=>!isEnd(g)):gs)].sort((a,b)=>endKey(a).localeCompare(endKey(b)))[0],d=ddayOf(soon);
     return `<button class="ev ${gs.every(g=>phaseOf(g)==="종료")?"ended":""}" data-m="${esc(t)}" aria-pressed="${t===cm}">
     <div class="poster" style="background:linear-gradient(135deg,${c1},${c2})">${img?`<img src="${U(esc(img.posterId))}" alt="" loading="lazy">`:""}<small>특전 ${gs.length}개</small>${gs.some(isNew)?"<em>NEW</em>":""}<span>${esc(t)}</span></div>
-    <div class="evb"><b>${esc(gs.map(g=>g.goods).slice(0,2).join(", "))}${gs.length>2?` 외 ${gs.length-2}개`:""}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
+    <div class="evb"><b>${(()=>{const ls=festMode?[...gs.filter(g=>!isEnd(g)),...gs.filter(isEnd)]:gs;return esc(ls.map(g=>g.goods).slice(0,2).join(", "))+(ls.length>2?` 외 ${ls.length-2}개`:"")})()}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
     :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
   const mg=v.filter(g=>MK(g)===cm);
   $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
