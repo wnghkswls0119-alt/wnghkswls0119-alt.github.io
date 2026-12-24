@@ -670,7 +670,11 @@ function myRender(){
     return `<div class="myc"><button class="myh" type="button" data-mk="${esc(k)}" aria-expanded="${op}"><i class="chb c${CHAINS.indexOf(c)}">${esc(c==="롯데시네마"?"롯데":c)}</i><b>${esc(n)}</b><span class="mys">${gs.length?`특전 ${gs.length}개${okN?` · <em>재고 있음 ${okN}</em>`:""}`:"받을 수 있는 특전 없음"}${up.length?` · 예정 ${up.length}`:""}</span><span class="ar" aria-hidden="true">▾</span></button>${!op?"":nowH+upH}</div>`}).join("");
 }
 function pkList(B){const q=pkQ.trim();return Object.entries(B).map(([r,str])=>{const ns=str.split(",").filter(n=>!q||n.includes(q));return ns.length?`<div class="pkh">${esc(r)}</div><div class="pks">${ns.map(n=>`<button class="pk" type="button" data-pn="${esc(n)}" aria-pressed="${fav.has(fk(pkCh,n))}">${esc(n)}</button>`).join("")}</div>`:""}).join("")||`<p class="myempty">찾는 지점이 없어요.</p>`}
-function openMy(t){myTab=t||(fav.size?"now":"pick");myRender();const d=$("myDlg");if(d.showModal&&!d.open)d.showModal();else d.setAttribute("open","")}
+function openMy(t){myTab=t||(fav.size?"now":"pick");myRender();const d=$("myDlg");const was=d.open;if(d.showModal&&!d.open)d.showModal();else d.setAttribute("open","");if(!was)dlgPush("my")}
+function dlgPush(k){try{if(!(history.state&&history.state.dlg===k))history.pushState({dlg:k},"",location.href)}catch(e){}}
+function dlgClosed(){try{if(history.state&&history.state.dlg)history.back()}catch(e){}}
+addEventListener("popstate",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d&&d.open){d.close?d.close():d.removeAttribute("open")}})});
+document.addEventListener("DOMContentLoaded",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d)d.addEventListener("close",()=>setTimeout(dlgClosed,0))})});
 
 let tt;
 function toast(m){const el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),3800)}
@@ -721,7 +725,7 @@ function bind(){
     $("mqInfo").textContent=mq?(v.length?`${new Set(v.map(g=>g.title)).size}개 영화 · 특전 ${v.length}개 (진행 중·예정·종료 모두)`:"검색 결과가 없어요"):"";
     if(v.length&&!v.some(g=>g.id===cur))cur=v[0].id;flash="";all();$("rail").scrollLeft=0});
   $("myBtn").addEventListener("click",()=>openMy());
-  document.addEventListener("click",x=>{const z=x.target.closest("[data-zoom]");if(z){$("zImg").src=U(z.dataset.zoom);$("zImg").alt=z.querySelector("img")?.alt||"";const d=$("zDlg");d.showModal?d.showModal():d.setAttribute("open","");return}if(x.target.id==="zX"||x.target.id==="zDlg"){const d=$("zDlg");d.close?d.close():d.removeAttribute("open")}});
+  document.addEventListener("click",x=>{const z=x.target.closest("[data-zoom]");if(z){$("zImg").src=U(z.dataset.zoom);$("zImg").alt=z.querySelector("img")?.alt||"";const d=$("zDlg");d.showModal?d.showModal():d.setAttribute("open","");dlgPush("z");return}if(x.target.id==="zX"||x.target.id==="zDlg"){const d=$("zDlg");d.close?d.close():d.removeAttribute("open")}});
   $("myX").addEventListener("click",()=>{const d=$("myDlg");d.close?d.close():d.removeAttribute("open");map();side()});
   $("myDlg").addEventListener("close",()=>{map();side()});
   $("myDlg").addEventListener("input",x=>{if(x.target.id==="pkq"){pkQ=x.target.value;$("pkList").innerHTML=pkList(BRS(pkCh))}});
