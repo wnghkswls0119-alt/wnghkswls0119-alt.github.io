@@ -681,7 +681,7 @@ function openMy(t){myTab=t||(fav.size?"now":"pick");myRender();const d=$("myDlg"
 function dlgPush(k){try{if(!(history.state&&history.state.dlg===k))history.pushState({dlg:k},"",location.href)}catch(e){}}
 function dlgClosed(){try{if(history.state&&history.state.dlg)history.back()}catch(e){}}
 addEventListener("popstate",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d&&d.open){d.close?d.close():d.removeAttribute("open")}});if(window._afterDlg){const f=window._afterDlg;window._afterDlg=null;setTimeout(f,0)}});
-document.addEventListener("DOMContentLoaded",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d)d.addEventListener("close",()=>setTimeout(dlgClosed,0))})});
+const dlgHook=()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d&&!d._hk){d._hk=1;d.addEventListener("close",()=>setTimeout(dlgClosed,0))}})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dlgHook);else dlgHook();setTimeout(dlgHook,0);
 
 let tt;
 function toast(m){const el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),3800)}
