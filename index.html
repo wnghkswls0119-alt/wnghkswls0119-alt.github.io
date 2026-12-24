@@ -680,7 +680,7 @@ function pkList(B){const q=pkQ.trim();return Object.entries(B).map(([r,str])=>{c
 function openMy(t){myTab=t||(fav.size?"now":"pick");myRender();const d=$("myDlg");const was=d.open;if(d.showModal&&!d.open)d.showModal();else d.setAttribute("open","");if(!was)dlgPush("my")}
 function dlgPush(k){try{if(!(history.state&&history.state.dlg===k))history.pushState({dlg:k},"",location.href)}catch(e){}}
 function dlgClosed(){try{if(history.state&&history.state.dlg)history.back()}catch(e){}}
-addEventListener("popstate",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d&&d.open){d.close?d.close():d.removeAttribute("open")}})});
+addEventListener("popstate",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d&&d.open){d.close?d.close():d.removeAttribute("open")}});if(window._afterDlg){const f=window._afterDlg;window._afterDlg=null;setTimeout(f,0)}});
 document.addEventListener("DOMContentLoaded",()=>{["zDlg","myDlg"].forEach(id=>{const d=document.getElementById(id);if(d)d.addEventListener("close",()=>setTimeout(dlgClosed,0))})});
 
 let tt;
@@ -741,7 +741,7 @@ function bind(){
     const mh=x.target.closest("[data-mk]");if(mh){const k=mh.dataset.mk;myOpen.has(k)?myOpen.delete(k):myOpen.add(k);myRender();return}
     const c=x.target.closest("[data-pc]");if(c){pkCh=c.dataset.pc;pkQ="";myRender();return}
     const p=x.target.closest("[data-pn]");if(p){const k=fk(pkCh,p.dataset.pn);fav.has(k)?fav.delete(k):fav.add(k);saveFav();p.setAttribute("aria-pressed",fav.has(k));myCount();return}
-    const gb=x.target.closest("[data-gid]");if(gb){const g=goods.find(v=>v.id===gb.dataset.gid);if(!g)return;cur=g.id;if(!inCh(g))chF="전체";cat="전체";mq="";const m=$("mq");if(m)m.value="";if(phaseOf(g)!==phase&&phase!=="전체")phase=phaseOf(g);const d=$("myDlg");d.close?d.close():d.removeAttribute("open");all();$("map").scrollIntoView({behavior:"smooth",block:"start"})}
+    const gb=x.target.closest("[data-gid]");if(gb){const g=goods.find(v=>v.id===gb.dataset.gid);if(!g)return;cur=g.id;if(!inCh(g))chF="전체";cat="전체";mq="";const m=$("mq");if(m)m.value="";if(phaseOf(g)!==phase&&phase!=="전체")phase=phaseOf(g);festMode=false;window._afterDlg=()=>{if(location.hash!=="#goods")location.hash="goods";route();all();setTimeout(()=>$("map").scrollIntoView({behavior:"smooth",block:"start"}),60)};const d=$("myDlg");d.close?d.close():d.removeAttribute("open");if(!(history.state&&history.state.dlg)){const f=window._afterDlg;window._afterDlg=null;f()}}
   });
   $("chains").addEventListener("click",x=>{const fz=x.target.closest("[data-fest]");if(fz){festMode=!festMode;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v.find(g=>!isEnd(g))||v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const e=x.target.closest("[data-end]");if(e){phase=phase==="종료"?"진행 중":"종료";fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const b=x.target.closest("[data-fo]");if(!b)return;fOpen=fOpen===b.dataset.fo?"":b.dataset.fo;head()});
   $("cats").addEventListener("click",x=>{const b=x.target.closest(".tg");if(!b)return;if(b.dataset.ch){chF=b.dataset.ch;try{localStorage.setItem("gr-ch",chF)}catch(e){}}if(b.dataset.p)phase=b.dataset.p;if(b.dataset.c)cat=b.dataset.c;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||cur;all();$("rail").scrollLeft=0});
