@@ -433,7 +433,10 @@ let chF="전체";try{const c=localStorage.getItem("gr-ch");if(c)chF=c}catch(e){}
 const inCh=g=>chF==="전체"||chainOf(g)===chF;
 const nz=s=>String(s||"").replace(/[\s:\-·.,!?()\[\]]/g,"").toLowerCase();
 const isEnd=g=>phaseOf(g)==="종료";
-const vis=()=>goods.filter(g=>inCh(g)&&(cat==="전체"||g.cat===cat)&&(phase==="종료"?isEnd(g):!isEnd(g))&&(mq?nz(g.title+g.goods).includes(nz(mq)):(phase==="전체"||phase==="종료"||phaseOf(g)===phase)));
+let festMode=false;const MK=g=>festMode?(g.festName||g.title):g.title;
+const festOk=g=>{const al=goods.filter(x=>x.fest===g.fest),live=al.some(x=>!isEnd(x));if(phase==="종료"){if(live)return false;const le=al.map(x=>pd(x.end)).filter(Boolean).sort((a,b)=>b-a)[0];return !le||(today()-le)<=7*864e5}return live};
+const vis=()=>goods.filter(g=>inCh(g)&&(!festMode||g.fest)&&(cat==="전체"||g.cat===cat)&&(festMode?festOk(g):(phase==="종료"?isEnd(g):!isEnd(g)))&&(mq?nz(g.title+g.goods+(g.festName||"")).includes(nz(mq)):(festMode||phase==="전체"||phase==="종료"||phaseOf(g)===phase)));
+function festGroups(mg){const live=mg.filter(g=>!isEnd(g)),done=mg.filter(isEnd);const blk=gs=>{const m=new Map();gs.forEach(g=>{const k=g.title===g.festName?"감독전 공통":g.title;(m.get(k)||m.set(k,[]).get(k)).push(g)});return [...m].sort((a,b)=>(b[0]==="감독전 공통")-(a[0]==="감독전 공통")).map(([k,gs])=>`<div class="chg"><h4>${esc(k)}</h4><div class="gl">${gs.map(g=>gBtn(g,true)).join("")}</div></div>`).join("")};return blk(live)+(done.length?(live.length?`<div class="chg"><h4 style="color:var(--sub)">마감된 굿즈</h4></div>`:"")+`<div style="opacity:.6">${blk(done)}</div>`:"")}
 const curG=()=>goods.find(g=>g.id===cur);
 
 const gBtn=(g,badge)=>{const d=ddayOf(g);return `<button class="gc" data-id="${esc(g.id)}" aria-pressed="${g.id===cur}"><b>${badge?`<i class="chb c${CHI(g)}">${esc(chainOf(g))}</i>`:""}${esc(g.goods)}${phaseOf(g)==="종료"?"":g.draw?`<i class="nlv" title="응모 후 추첨으로 주는 경품이에요">응모·추첨형</i>`:!isLive(g)?`<i class="nlv" title="실시간 재고를 볼 수 없어 증정 지점만 안내해요">실시간 확인 불가</i>`:""}</b><span><span class="dday ${d.c}">${esc(d.t)}</span>${esc(periodOf(g))}${g.fmt?" · "+esc(g.fmt):""}</span></button>`};
@@ -458,19 +461,19 @@ function head(){
   const chLab=chF==="전체"?"전체 극장":(chF==="롯데시네마"?"롯데":chF),catLab=cat==="전체"?"전체 종류":cat;
   const fb=(k,lab)=>`<button class="fb" type="button" data-fo="${k}" aria-expanded="${fOpen===k}">${esc(lab)} <span aria-hidden="true">▾</span></button>`;
   const endN=goods.filter(g=>inCh(g)&&isEnd(g)).length;
-  $("chains").innerHTML=(have.length>1?fb("ch",chLab):"")+(phase==="종료"?"":fb("ph",phase==="전체"?"진행·예정 전체":phase))+fb("cat",catLab)+`<button class="fb endb" type="button" data-end="1" aria-pressed="${phase==="종료"}">${phase==="종료"?"← 진행 중 보기":"종료된 특전 "+endN}</button><span class="cnt">${vis().length}개</span>`;
+  $("chains").innerHTML=(have.length>1?fb("ch",chLab):"")+(phase==="종료"?"":fb("ph",phase==="전체"?"진행·예정 전체":phase))+fb("cat",catLab)+`<button class="fb" type="button" data-fest="1" aria-pressed="${festMode}">감독전·기획전 ${new Set(goods.filter(g=>g.fest&&!isEnd(g)).map(g=>g.fest)).size}</button><button class="fb endb" type="button" data-end="1" aria-pressed="${phase==="종료"}">${phase==="종료"?"← 진행 중 보기":"종료된 특전 "+endN}</button><span class="cnt">${vis().length}개</span>`;
   $("cats").innerHTML=fOpen?`<div class="fpop">${fOpen==="ch"?chOpts:fOpen==="ph"?phOpts:catOpts}</div>`:"";
-  const v=vis(),cm=(curG()||{}).title;
-  const movies=[...v.reduce((m,g)=>{(m.get(g.title)||m.set(g.title,[]).get(g.title)).push(g);return m},new Map())].sort((a,b)=>b[1].length-a[1].length);
+  const v=vis(),cm=curG()?MK(curG()):"";
+  const movies=[...v.reduce((m,g)=>{const k=MK(g);(m.get(k)||m.set(k,[]).get(k)).push(g);return m},new Map())].sort((a,b)=>b[1].length-a[1].length);
   const endKey=g=>g.end||"9999";
-  $("rail").innerHTML=movies.length?movies.map(([t,gs])=>{const[c1,c2]=pal[hash(t)%pal.length],img=gs.find(g=>g.posterId);
-    const soon=[...gs].sort((a,b)=>endKey(a).localeCompare(endKey(b)))[0],d=ddayOf(soon);
+  $("rail").innerHTML=movies.length?movies.map(([t,gs])=>{const[c1,c2]=pal[hash(t)%pal.length],img=festMode&&PM[t]?{posterId:PM[t]}:gs.find(g=>g.posterId);
+    const soon=[...(festMode&&gs.some(g=>!isEnd(g))?gs.filter(g=>!isEnd(g)):gs)].sort((a,b)=>endKey(a).localeCompare(endKey(b)))[0],d=ddayOf(soon);
     return `<button class="ev ${gs.every(g=>phaseOf(g)==="종료")?"ended":""}" data-m="${esc(t)}" aria-pressed="${t===cm}">
     <div class="poster" style="background:linear-gradient(135deg,${c1},${c2})">${img?`<img src="${U(esc(img.posterId))}" alt="" loading="lazy">`:""}<small>특전 ${gs.length}개</small>${gs.some(isNew)?"<em>NEW</em>":""}<span>${esc(t)}</span></div>
     <div class="evb"><b>${esc(gs.map(g=>g.goods).slice(0,2).join(", "))}${gs.length>2?` 외 ${gs.length-2}개`:""}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
-    :`<p class="empty" style="width:100%">${goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
-  const mg=v.filter(g=>g.title===cm);
-  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${gGroups(mg)}`:"";
+    :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
+  const mg=v.filter(g=>MK(g)===cm);
+  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
 }
 function map(){
   const g=curG();
@@ -633,10 +636,10 @@ function bind(){
     const p=x.target.closest("[data-pn]");if(p){const k=fk(pkCh,p.dataset.pn);fav.has(k)?fav.delete(k):fav.add(k);saveFav();p.setAttribute("aria-pressed",fav.has(k));myCount();return}
     const gb=x.target.closest("[data-gid]");if(gb){const g=goods.find(v=>v.id===gb.dataset.gid);if(!g)return;cur=g.id;if(!inCh(g))chF="전체";cat="전체";mq="";const m=$("mq");if(m)m.value="";if(phaseOf(g)!==phase&&phase!=="전체")phase=phaseOf(g);const d=$("myDlg");d.close?d.close():d.removeAttribute("open");all();$("map").scrollIntoView({behavior:"smooth",block:"start"})}
   });
-  $("chains").addEventListener("click",x=>{const e=x.target.closest("[data-end]");if(e){phase=phase==="종료"?"진행 중":"종료";fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const b=x.target.closest("[data-fo]");if(!b)return;fOpen=fOpen===b.dataset.fo?"":b.dataset.fo;head()});
+  $("chains").addEventListener("click",x=>{const fz=x.target.closest("[data-fest]");if(fz){festMode=!festMode;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v.find(g=>!isEnd(g))||v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const e=x.target.closest("[data-end]");if(e){phase=phase==="종료"?"진행 중":"종료";fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const b=x.target.closest("[data-fo]");if(!b)return;fOpen=fOpen===b.dataset.fo?"":b.dataset.fo;head()});
   $("cats").addEventListener("click",x=>{const b=x.target.closest(".tg");if(!b)return;if(b.dataset.ch){chF=b.dataset.ch;try{localStorage.setItem("gr-ch",chF)}catch(e){}}if(b.dataset.p)phase=b.dataset.p;if(b.dataset.c)cat=b.dataset.c;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||cur;all();$("rail").scrollLeft=0});
   $("gsub").addEventListener("click",x=>{const b=x.target.closest(".gc");if(!b)return;cur=b.dataset.id;q="";$("q").value="";flash="";all()});
-  $("rail").addEventListener("click",x=>{const b=x.target.closest(".ev");if(!b)return;const f=vis().find(g=>g.title===b.dataset.m);if(!f)return;cur=f.id;q="";$("q").value="";flash="";all()});
+  $("rail").addEventListener("click",x=>{const b=x.target.closest(".ev");if(!b)return;const vv=vis().filter(g=>MK(g)===b.dataset.m),f=vv.find(g=>!isEnd(g))||vv[0];if(!f)return;cur=f.id;q="";$("q").value="";flash="";all()});
   $("map").addEventListener("click",async x=>{
     const ra=x.target.closest(".rgall");if(ra){const rs=[...$("map").querySelectorAll(".rg")].map(e=>e.dataset.r);const all=rs.every(r=>openReg.has(r));rs.forEach(r=>all?openReg.delete(r):openReg.add(r));map();return}
     const rg=x.target.closest(".rg");if(rg){const r=rg.dataset.r;openReg.has(r)?openReg.delete(r):openReg.add(r);map();return}
