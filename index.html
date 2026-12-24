@@ -274,8 +274,12 @@ form.up .full{grid-column:1/-1}
     <style>
     #mpage{margin:6px 0 24px}
     .mback{margin-bottom:14px}
-    .mtop{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
-    .mtop .hp{max-width:240px}
+    .mtop{display:grid;grid-template-columns:1fr;gap:18px;justify-items:center;max-width:680px;margin:0 auto;text-align:center}
+    .mtop>div{width:100%}
+    .mtop .hp{width:240px;max-width:70vw}
+    .mtop .mtags{justify-content:center}
+    .mtop .info{display:inline-grid;text-align:left;margin:0 auto 16px}
+    .mtop .mpl,.mtop .mth,.mtop .mnote{text-align:left}
     #mpage h2{font-size:26px;margin:0 0 6px;line-height:1.25}
     .mtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.mtags span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card);color:var(--sub)}
     .mpl{font-size:15px;line-height:1.7;margin:0 0 18px;white-space:pre-line}
@@ -298,7 +302,7 @@ form.up .full{grid-column:1/-1}
     .mvbox .mvth a{font-size:13px;font-weight:800;padding:6px 11px;border-radius:99px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}
     body.mv .wrap:first-of-type>:not(header):not(#mpage){display:none}
     body:not(.mv) #mpage{display:none}
-    @media(max-width:600px){.mtop{grid-template-columns:1fr}.mtop .hp{max-width:260px}#mpage h2{font-size:22px}}
+    @media(max-width:600px){.mtop .hp{width:200px}#mpage h2{font-size:22px}}
     </style>
     <button class="tg mback" type="button" id="mBack">← 영화 목록</button>
     <div id="mBody"></div>
