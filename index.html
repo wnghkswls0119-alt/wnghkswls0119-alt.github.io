@@ -526,7 +526,7 @@ function head(){
   $("chains").innerHTML=(have.length>1?fb("ch",chLab):"")+(phase==="종료"?"":fb("ph",phase==="전체"?"진행·예정 전체":phase))+fb("cat",catLab)+`<button class="fb" type="button" data-fest="1" aria-pressed="${festMode}">감독전·기획전 ${new Set(goods.filter(g=>g.fest&&!isEnd(g)).map(g=>g.fest)).size}</button><button class="fb endb" type="button" data-end="1" aria-pressed="${phase==="종료"}">${phase==="종료"?"← 진행 중 보기":"종료된 특전 "+endN}</button><span class="cnt">${vis().length}개</span>`;
   $("cats").innerHTML=fOpen?`<div class="fpop">${fOpen==="ch"?chOpts:fOpen==="ph"?phOpts:catOpts}</div>`:"";
   const v=vis(),cm=curG()?MK(curG()):"";
-  const movies=[...v.reduce((m,g)=>{const k=MK(g);(m.get(k)||m.set(k,[]).get(k)).push(g);return m},new Map())].sort((a,b)=>b[1].length-a[1].length);
+  const movies=[...v.reduce((m,g)=>{const k=MK(g);(m.get(k)||m.set(k,[]).get(k)).push(g);return m},new Map())].sort((a,b)=>((b[0]===cm)-(a[0]===cm))||b[1].length-a[1].length);
   const endKey=g=>g.end||"9999";
   $("rail").innerHTML=movies.length?movies.map(([t,gs])=>{const[c1,c2]=pal[hash(t)%pal.length],img=festMode&&PM[t]?{posterId:PM[t]}:gs.find(g=>g.posterId);
     const soon=[...(festMode&&gs.some(g=>!isEnd(g))?gs.filter(g=>!isEnd(g)):gs)].sort((a,b)=>endKey(a).localeCompare(endKey(b)))[0],d=ddayOf(soon);
@@ -535,6 +535,7 @@ function head(){
     <div class="evb"><b>${(()=>{const ls=festMode?[...gs.filter(g=>!isEnd(g)),...gs.filter(isEnd)]:gs;return esc(ls.map(g=>g.goods).slice(0,2).join(", "))+(ls.length>2?` 외 ${ls.length-2}개`:"")})()}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
     :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
   const mg=v.filter(g=>MK(g)===cm);
+  if(window._railCm!==cm){window._railCm=cm;$("rail").scrollLeft=0}
   $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
 }
 function map(){
