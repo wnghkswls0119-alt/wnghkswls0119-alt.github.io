@@ -546,7 +546,7 @@ function head(){
     <div class="evb"><b>${(()=>{const ls=festMode?[...gs.filter(g=>!isEnd(g)),...gs.filter(isEnd)]:gs;return esc(ls.map(g=>g.goods).slice(0,2).join(", "))+(ls.length>2?` 외 ${ls.length-2}개`:"")})()}</b><span class="s"><span class="dday ${d.c}">${esc(d.t)}</span>가장 빨리 끝나는 특전 기준</span></div></button>`}).join("")
     :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
   const mg=v.filter(g=>MK(g)===cm);
-  if(window._railCm!==cm){window._railCm=cm;requestAnimationFrame(()=>{const r=$("rail"),e=r.querySelector('.ev[aria-pressed="true"]');if(e)r.scrollTo({left:Math.max(0,e.offsetLeft-r.offsetLeft-8),behavior:"smooth"})})}
+  if(window._railCm!==cm){window._railCm=cm;[60,250,600].forEach(ms=>setTimeout(()=>{const r=$("rail"),e=r&&r.querySelector('.ev[aria-pressed="true"]');if(e&&r.clientWidth)r.scrollLeft=Math.max(0,e.offsetLeft-r.offsetLeft-8)},ms))}
   $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
 }
 function map(){
