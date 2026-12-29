@@ -793,7 +793,7 @@ function bind(){
   $("mq").addEventListener("input",x=>{const L=sugList(x.target.value.trim()),box=$("msug");if(!x.target.value.trim()){box.hidden=true;return}box.innerHTML=L.length?L.map(m=>`<button type="button" class="msi" data-sm="${esc(m.t)}"><span class="msp">${m.p?`<img src="${esc(m.p)}" alt="" loading="lazy">`:""}</span><b>${esc(m.t)}</b><em>${esc(m.st)}</em></button>`).join(""):`<p class="msn">찾는 영화가 없어요</p>`;box.hidden=false});
   $("mq").addEventListener("keydown",x=>{if(x.key==="Enter"){const L=sugList(x.target.value.trim());if(L.length){x.preventDefault();goMovie(L[0].t)}}});
   $("msug").addEventListener("click",x=>{const b=x.target.closest("[data-sm]");if(b)goMovie(b.dataset.sm)});
-  ["chains","cats"].forEach(id=>$(id).addEventListener("click",x=>{if(x.target.closest("[data-ch],[data-p],[data-c],[data-end],[data-fest]"))toGoods()}));
+  ["chains","cats"].forEach(id=>$(id).addEventListener("click",x=>{if(x.target.closest("[data-cq],[data-ch],[data-p],[data-c],[data-end],[data-fest]"))toGoods()}));
   $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
   addEventListener("hashchange",route);
   $("htabs").addEventListener("click",x=>{const b=x.target.closest("[data-hv]");if(!b)return;hView=b.dataset.hv;renderHome();const h=document.getElementById("home");if(h.getBoundingClientRect().top<0)h.scrollIntoView({block:"start"})});
