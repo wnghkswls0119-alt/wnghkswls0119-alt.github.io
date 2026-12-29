@@ -734,7 +734,7 @@ function bind(){
   $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
   addEventListener("hashchange",route);
   $("htabs").addEventListener("click",x=>{const b=x.target.closest("[data-hv]");if(!b)return;hView=b.dataset.hv;renderHome();const h=document.getElementById("home");if(h.getBoundingClientRect().top<0)h.scrollIntoView({block:"start"})});
-  $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t));if(hView!=="end"&&gs.some(g=>!isEnd(g))){openGoods(t);return}location.hash="movie="+encodeURIComponent(t)});
+  $("hlist").addEventListener("click",x=>{const b=x.target.closest("[data-ht]");if(!b)return;const t=b.dataset.ht,gs=goods.filter(g=>nz(g.title)===nz(t));location.hash="movie="+encodeURIComponent(t)});
   $("mBack").addEventListener("click",()=>{location.hash="";route()});
   $("cal").addEventListener("click",x=>{const f=x.target.closest("[data-wf]");if(f){wkF=f.dataset.wf;cal();return}const n=x.target.closest("[data-w]");if(n){const v=+n.dataset.w;wkOff=v===0?0:wkOff+v;wkF="";cal();return}const m=x.target.closest(".wm");if(m){const k=m.dataset.m;calOpen.has(k)?calOpen.delete(k):calOpen.add(k);cal();return}const b=x.target.closest(".wrow");if(!b)return;cur=b.dataset.id;phase="전체";mq="";$("mq").value="";flash="";all();window.scrollTo({top:0,behavior:"smooth"})});
   $("mq").addEventListener("input",x=>{mq=x.target.value.trim();const v=vis();
