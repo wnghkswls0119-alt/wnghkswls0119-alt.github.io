@@ -298,6 +298,8 @@ form.up .full{grid-column:1/-1}
 #mBack{display:none!important}
 
 .scs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.scs .tg{font-size:13px}
+
+#chains .fb.cq0[aria-pressed=true]{background:#e71a0f;border-color:#e71a0f;color:#fff}#chains .fb.cq1[aria-pressed=true]{background:#ed1c24;border-color:#ed1c24;color:#fff}#chains .fb.cq2[aria-pressed=true]{background:#503396;border-color:#503396;color:#fff}#chains .fb.cq3[aria-pressed=true]{background:#0a6b4f;border-color:#0a6b4f;color:#fff}
 </style>
 
 <div class="wrap">
@@ -577,7 +579,7 @@ function head(){
   const chLab=chF==="전체"?"전체 극장":(chF==="롯데시네마"?"롯데":chF),catLab=cat==="전체"?"전체 종류":cat;
   const fb=(k,lab)=>`<button class="fb" type="button" data-fo="${k}" aria-expanded="${fOpen===k}">${esc(lab)} <span aria-hidden="true">▾</span></button>`;
   const endN=goods.filter(g=>inCh(g)&&isEnd(g)).length;
-  $("chains").innerHTML=CHAINS.filter(c=>have.includes(c)).map(c=>`<button class="fb" type="button" data-cq="${esc(c)}" aria-pressed="${fView==="mv"&&chF===c&&!festMode}">${esc(c)}</button>`).join("");if(0)$("chains").innerHTML=(have.length>1?fb("ch",chLab):"")+(phase==="종료"?"":fb("ph",phase==="전체"?"진행·예정 전체":phase))+fb("cat",catLab)+`<button class="fb" type="button" data-fest="1" aria-pressed="${festMode}">감독전·기획전 ${new Set(goods.filter(g=>g.fest&&!isEnd(g)).map(g=>g.fest)).size}</button><button class="fb endb" type="button" data-end="1" aria-pressed="${phase==="종료"}">${phase==="종료"?"← 진행 중 보기":"종료된 특전 "+endN}</button><span class="cnt">${vis().length}개</span>`;
+  $("chains").innerHTML=CHAINS.filter(c=>have.includes(c)).map(c=>`<button class="fb cq${CHAINS.indexOf(c)}" type="button" data-cq="${esc(c)}" aria-pressed="${fView==="mv"&&chF===c&&!festMode}">${esc(c)}</button>`).join("");if(0)$("chains").innerHTML=(have.length>1?fb("ch",chLab):"")+(phase==="종료"?"":fb("ph",phase==="전체"?"진행·예정 전체":phase))+fb("cat",catLab)+`<button class="fb" type="button" data-fest="1" aria-pressed="${festMode}">감독전·기획전 ${new Set(goods.filter(g=>g.fest&&!isEnd(g)).map(g=>g.fest)).size}</button><button class="fb endb" type="button" data-end="1" aria-pressed="${phase==="종료"}">${phase==="종료"?"← 진행 중 보기":"종료된 특전 "+endN}</button><span class="cnt">${vis().length}개</span>`;
   $("cats").innerHTML=fOpen?`<div class="fpop">${fOpen==="ch"?chOpts:fOpen==="ph"?phOpts:catOpts}</div>`:"";
   const v=vis(),cm=curG()?MK(curG()):"";
   const movies=[...v.reduce((m,g)=>{const k=MK(g);(m.get(k)||m.set(k,[]).get(k)).push(g);return m},new Map())].sort((a,b)=>b[1].length-a[1].length);
