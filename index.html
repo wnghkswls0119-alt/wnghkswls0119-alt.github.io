@@ -553,7 +553,7 @@ function head(){
     :`<p class="empty" style="width:100%">${festMode?(phase==="종료"?"최근 1주일 안에 끝난 감독전·기획전이 없어요.":"지금 진행 중인 감독전·기획전이 없어요. 새로 시작하면 여기에 나와요."):goods.length?"이 조건에 맞는 특전이 없어요.":"아직 올라온 굿즈가 없어요."}</p>`;
   const mg=v.filter(g=>MK(g)===cm);
   if(window._railCm!==cm){window._railCm=cm;[60,250,600].forEach(ms=>setTimeout(()=>{const r=$("rail"),e=r&&r.querySelector('.ev[aria-pressed="true"]');if(e&&r.clientWidth)r.scrollLeft=Math.max(0,e.offsetLeft-r.offsetLeft-8)},ms))}
-  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 특전 ${mg.length}개</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
+  $("gsub").innerHTML=mg.length?`<h3>${esc(cm)} · 다른 굿즈 보기 (${mg.length}개)</h3>${festMode?festGroups(mg):gGroups(mg)}`:"";
 }
 function map(){
   const g=curG();
@@ -590,6 +590,7 @@ function side(){
   const s=String(g.src||"");
   $("src").textContent="";
 }
+(()=>{const mn=document.querySelector(".main"),gs=document.getElementById("gsub"),rl=document.getElementById("rail");if(mn&&gs&&rl){mn.after(gs);gs.after(rl);gs.style.marginTop="18px";rl.style.marginTop="14px"}})();
 let SNAP=false;let RANK=null;
 let hView="cur";
 function renderHome(){const el=document.getElementById("hlist");if(!el||!RANK)return;const cu=RANK.cur||RANK.list||[],up=RANK.up||[];const t=new Date(RANK.at),p2=n=>String(n).padStart(2,"0");const known=new Set(cu.concat(up).map(m=>nz(m.t)));const by={};goods.forEach(g=>{const k=nz(g.title);if(!k)return;(by[k]=by[k]||{t:g.title,gs:[]}).gs.push(g)});const pimg=gs=>{const g=gs.find(g=>g.posterId);return g?U(g.posterId):(PM[gs[0].title]?U(PM[gs[0].title]):"")};const cnt=tt=>{const b=by[nz(tt)];return b?b.gs.filter(g=>!isEnd(g)).length:0};const extra=[],ended=[];const kn=[...known];const isKn=k=>known.has(k)||kn.some(x=>x.length>=3&&k.length>=3&&(x.includes(k)||k.includes(x)));Object.values(by).forEach(b=>{if(known.has(nz(b.t)))return;const live=b.gs.filter(g=>!isEnd(g)).length;if(!live&&(isKn(nz(b.t))||/^(CGV|메가박스|롯데시네마|씨네큐)\s/.test(b.t)))return;const last=b.gs.map(g=>g.end||"").sort().pop();(live?extra:ended).push({t:b.t,img:pimg(b.gs),n:live,tot:b.gs.length,last})});(RANK.ended||[]).forEach(m=>{if(known.has(nz(m.t))||ended.some(e=>nz(e.t)===nz(m.t))||extra.some(e=>nz(e.t)===nz(m.t)))return;ended.push({t:m.t,img:"a/"+m.p+".jpg",n:0,tot:0,last:m.off||""})});ended.sort((a,b)=>(b.last||"").localeCompare(a.last||""));
@@ -761,7 +762,7 @@ function bind(){
   });
   $("chains").addEventListener("click",x=>{const fz=x.target.closest("[data-fest]");if(fz){festMode=!festMode;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v.find(g=>!isEnd(g))||v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const e=x.target.closest("[data-end]");if(e){phase=phase==="종료"?"진행 중":"종료";fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||null;all();$("rail").scrollLeft=0;return}const b=x.target.closest("[data-fo]");if(!b)return;fOpen=fOpen===b.dataset.fo?"":b.dataset.fo;head()});
   $("cats").addEventListener("click",x=>{const b=x.target.closest(".tg");if(!b)return;if(b.dataset.ch){chF=b.dataset.ch;try{localStorage.setItem("gr-ch",chF)}catch(e){}}if(b.dataset.p)phase=b.dataset.p;if(b.dataset.c)cat=b.dataset.c;fOpen="";const v=vis();if(!v.some(g=>g.id===cur))cur=(v[0]||{}).id||cur;all();$("rail").scrollLeft=0});
-  $("gsub").addEventListener("click",x=>{const b=x.target.closest(".gc");if(!b)return;cur=b.dataset.id;q="";$("q").value="";flash="";all()});
+  $("gsub").addEventListener("click",x=>{const b=x.target.closest(".gc");if(!b)return;cur=b.dataset.id;q="";$("q").value="";flash="";all();const pn=document.querySelector(".main");if(pn)window.scrollTo({top:Math.max(0,pn.getBoundingClientRect().top+scrollY-70),behavior:"smooth"})});
   $("rail").addEventListener("click",x=>{const b=x.target.closest(".ev");if(!b)return;const vv=vis().filter(g=>MK(g)===b.dataset.m),f=vv.find(g=>!isEnd(g))||vv[0];if(!f)return;cur=f.id;q="";$("q").value="";flash="";all()});
   $("map").addEventListener("click",async x=>{
     const ra=x.target.closest(".rgall");if(ra){const rs=[...$("map").querySelectorAll(".rg")].map(e=>e.dataset.r);const all=rs.every(r=>openReg.has(r));rs.forEach(r=>all?openReg.delete(r):openReg.add(r));map();return}
