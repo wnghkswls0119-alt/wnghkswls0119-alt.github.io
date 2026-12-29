@@ -280,6 +280,8 @@ form.up .full{grid-column:1/-1}
 @media(max-width:600px){.mtop.mvl{padding:12px}.mvlL{padding-right:10px}.mvlR{padding-left:10px}.mtop.mvl .ph h2{font-size:18px}.mtop.mvl .info{font-size:12.5px}.mtop.mvl .mpl{font-size:13px}#mBody .mgrid{gap:7px}}
 
 #mBody .mg .mi{position:relative}.mbg{position:absolute;left:5px;top:5px;font-style:normal;font-size:10.5px;font-weight:500;color:#fff;padding:1px 7px;border-radius:999px;line-height:1.5}.mbg.on{background:#16a34a}.mbg.up{background:#7c3aed}.mbg.end{background:#9ca3af}.mdt{display:block;font-style:normal;font-size:10.5px;line-height:1.2}.mdt.on{color:#16a34a}.mdt.up{color:#7c3aed}.mdt.end{color:var(--sub)}#mBody .mg.end b{color:var(--sub)}.mstat{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--sub);margin:-4px 0 6px}.mstat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}.dot.on{background:#16a34a}.dot.up{background:#7c3aed}.dot.end{background:#9ca3af}
+
+.msearch{position:relative}.msug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--bg,#fff);border:1px solid var(--line);border-radius:12px;padding:6px;max-height:420px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.08)}.msi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px;border-radius:8px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.msi:hover{background:var(--card)}.msp{flex:0 0 36px;height:54px;border-radius:5px;overflow:hidden;background:var(--card)}.msp img{width:100%;height:100%;object-fit:cover;display:block}.msi b{flex:1;font-size:14px;font-weight:500}.msi em{font-style:normal;font-size:11.5px;color:var(--sub);white-space:nowrap}.msn{margin:8px;color:var(--sub);font-size:13px}
 </style>
 
 <div class="wrap">
@@ -334,7 +336,7 @@ form.up .full{grid-column:1/-1}
   </section>
   <p class="note">CGV·롯데시네마·메가박스·씨네큐의 관람 특전 굿즈를 모아 보여줘요. 지점별 재고는 극장 공식 정보를 확인해 채워지고, 바뀌면 바로 알려줘요. 재고는 확인 시각 기준이라 현장과 조금 다를 수 있어요.</p>
   <div class="mybar"><button class="tg" id="myBtn" type="button">★ 내 지점 <b id="myN"></b></button></div>
-  <div class="msearch"><input type="search" id="mq" placeholder="영화 검색 (예: 진격의 거인, 듄)" aria-label="영화 검색" autocomplete="off"><span id="mqInfo"></span></div>
+  <div class="msearch"><input type="search" id="mq" placeholder="영화 검색 (예: 진격의 거인, 듄)" aria-label="영화 검색" autocomplete="off"><span id="mqInfo"></span><div id="msug" class="msug" hidden></div></div>
   <div class="cats" id="chains" aria-label="필터"></div>
   <div class="cats" id="cats"></div>
   <section id="home" aria-label="인기 영화">
@@ -760,7 +762,11 @@ function onData(snap){
 function bind(){
   $("homeLink").addEventListener("click",x=>{x.preventDefault();goHome(true)});
   const toGoods=()=>{if(document.body.classList.contains("home"))location.hash="goods"};
-  $("mq").addEventListener("input",toGoods);
+  const sugList=q=>{const k=nz(q);if(!k)return[];const R=RANK||{};const seen=new Map();const add=(t,p,st)=>{const kk=nz(t);if(!kk||seen.has(kk))return;if(!(kk.includes(k)||k.includes(kk)&&kk.length>=2))return;seen.set(kk,{t,p,st})};(R.cur||R.list||[]).forEach(m=>add(m.t,m.p?"a/"+m.p+".jpg":"","상영 중"));(R.up||[]).forEach(m=>add(m.t,m.p?"a/"+m.p+".jpg":"","개봉 예정"));goods.forEach(g=>{const pg=g.posterId?U(g.posterId):(PM[g.title]?U(PM[g.title]):"");add(g.title,pg,isEnd(g)?"굿즈 종료":"굿즈 진행")});(R.ended||[]).forEach(m=>add(m.t,m.p?"a/"+m.p+".jpg":"","상영 종료"));return [...seen.values()].slice(0,8)};
+  const goMovie=t=>{const el=$("mq");el.value="";mq="";$("mqInfo").textContent="";$("msug").hidden=true;location.hash="movie="+encodeURIComponent(t)};
+  $("mq").addEventListener("input",x=>{const L=sugList(x.target.value.trim()),box=$("msug");if(!x.target.value.trim()){box.hidden=true;return}box.innerHTML=L.length?L.map(m=>`<button type="button" class="msi" data-sm="${esc(m.t)}"><span class="msp">${m.p?`<img src="${esc(m.p)}" alt="" loading="lazy">`:""}</span><b>${esc(m.t)}</b><em>${esc(m.st)}</em></button>`).join(""):`<p class="msn">찾는 영화가 없어요</p>`;box.hidden=false});
+  $("mq").addEventListener("keydown",x=>{if(x.key==="Enter"){const L=sugList(x.target.value.trim());if(L.length){x.preventDefault();goMovie(L[0].t)}}});
+  $("msug").addEventListener("click",x=>{const b=x.target.closest("[data-sm]");if(b)goMovie(b.dataset.sm)});
   ["chains","cats"].forEach(id=>$(id).addEventListener("click",x=>{if(x.target.closest("[data-ch],[data-p],[data-c],[data-end],[data-fest]"))toGoods()}));
   $("homeAll").addEventListener("click",()=>{location.hash="goods";goHome(false)});
   addEventListener("hashchange",route);
