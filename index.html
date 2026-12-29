@@ -269,6 +269,15 @@ form.up .full{grid-column:1/-1}
 .adslot{margin:0 0 40px;border:1px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;font-size:13px;color:var(--sub);min-height:90px;display:flex;align-items:center;justify-content:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;max-width:calc(100vw - 32px);transition:opacity .3s;opacity:0;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+
+.mtop.mvl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:none;justify-items:stretch;text-align:left;gap:0;align-items:start;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+.mvlL{padding-right:16px}.mvlR{padding-left:16px;border-left:1px solid var(--line);align-self:stretch}
+.mtop.mvl .hp{width:100%;max-width:none;aspect-ratio:auto;background:none;border-radius:10px}.mtop.mvl .hp img{display:block;width:100%;height:auto}
+.mtop.mvl .info{display:grid;margin:4px 0 14px;text-align:left;gap:2px 8px;font-size:13px}
+.mtop.mvl .mtags{justify-content:flex-start;margin-bottom:10px}.mtop.mvl .mtags span{font-size:11px;font-weight:500;padding:2px 8px}
+.mtop.mvl .ph h2{font-size:22px;font-weight:500;margin:0 0 8px}.mtop.mvl .mpl,.mtop.mvl .mth,.mtop.mvl .mnote{text-align:left}
+#mBody .mgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#mBody .mg{border:0;padding:0;background:none;gap:4px;border-radius:10px}#mBody .mg .mi{border-radius:10px}#mBody .mg .st,#mBody .mg span:not(.st){display:none}#mBody .mg b{font-size:11.5px;font-weight:500;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#mBody .mg.end .mi{opacity:.5}
+@media(max-width:600px){.mtop.mvl{padding:12px}.mvlL{padding-right:10px}.mvlR{padding-left:10px}.mtop.mvl .ph h2{font-size:18px}.mtop.mvl .info{font-size:12.5px}.mtop.mvl .mpl{font-size:13px}#mBody .mgrid{gap:7px}}
 </style>
 
 <div class="wrap">
@@ -316,7 +325,7 @@ form.up .full{grid-column:1/-1}
     body.mv .wrap:first-of-type>:not(header):not(#mpage){display:none}
     body:not(.mv) #mpage{display:none}
     @media(max-width:600px){.mtop .hp{width:200px}
-.mvl{max-width:none;justify-items:stretch;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;padding:0}.mvlL,.mvlR{border:1px solid var(--line);border-radius:16px;padding:14px}.mvlL{align-self:start}.mvl .hp{width:100%;max-width:none;aspect-ratio:auto;background:none;border-radius:10px}.mvl .hp img{display:block;width:100%;height:auto}.mvlL .hp{position:sticky;top:12px}#mBody .mgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#mBody .mg{border:0;padding:0;background:none;gap:4px;border-radius:10px}#mBody .mg .mi{border-radius:10px}#mBody .mg .st,#mBody .mg span:not(.st){display:none}#mBody .mg b{font-size:11.5px;font-weight:500;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#mBody .mg.end .mi{opacity:.5}.mvl .mtags span{font-size:11px;font-weight:500;padding:2px 8px}.mvl .ph h2{font-weight:500}.mvlR .info{gap:2px 8px;font-size:13px}@media(max-width:600px){#mBody .mgrid{gap:7px}}.mvl .info{display:grid;margin:4px 0 14px}.mvl .mtags{justify-content:flex-start;margin-bottom:10px}.mvl .ph h2{font-size:22px}@media(max-width:600px){.mvl{gap:10px}.mvlL,.mvlR{padding:10px}.mvl .ph h2{font-size:18px}.mvl .info{font-size:13px}.mvl .mpl{font-size:13.5px}}#mpage h2{font-size:22px}}
+.mvl .info{display:grid;margin:4px 0 14px}.mvl .mtags{justify-content:flex-start;margin-bottom:10px}.mvl .ph h2{font-size:22px}@media(max-width:600px){.mvl{gap:10px}.mvlL,.mvlR{padding:10px}.mvl .ph h2{font-size:18px}.mvl .info{font-size:13px}.mvl .mpl{font-size:13.5px}}#mpage h2{font-size:22px}}
     </style>
     <button class="tg mback" type="button" id="mBack">← 영화 목록</button>
     <div id="mBody"></div>
